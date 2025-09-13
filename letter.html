@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Abisola — Letter</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#ff6a88;--muted:rgba(255,255,255,0.78)}
+  html,body{height:100%;margin:0;background:#020015;font-family:Inter,system-ui,Arial,sans-serif;color:#fff;overflow:hidden}
+  .wrap{position:relative;z-index:5;max-width:960px;margin:0 auto;padding:48px 20px 120px}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:14px;padding:22px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 30px 80px rgba(0,0,0,0.6);backdrop-filter:blur(8px)}
+  h1{font-size:32px;margin:0 0 12px 0}
+  .meta{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .poem{white-space:pre-wrap;line-height:1.9;font-size:16px;color:#fff}
+  .nav{position:fixed;right:20px;top:20px;z-index:10;display:flex;flex-direction:column;gap:8px}
+  .btn{padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),#ff8fb3);border:0;color:#fff;font-weight:700;cursor:pointer}
+  .back{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.03)}
+  canvas{display:block}
+</style>
+</head>
+<body>
+  <canvas id="three"></canvas>
+  <div class="nav">
+    <a class="btn back" href="index.html">← Back</a>
+    <a class="btn" href="memories.html">Continue →</a>
+  </div>
+
+  <div class="wrap">
+    <div class="panel">
+      <h1>For you, Abisola</h1>
+      <div class="meta">Read slowly — this is everything I try to say when I cannot find the right words.</div>
+      <div class="poem" id="poemText"></div>
+    </div>
+  </div>
+
+<script type="module">
+  import * as THREE from 'https://unpkg.com/three@0.158.0/build/three.module.js';
+  import { OrbitControls } from 'https://unpkg.com/three@0.158.0/examples/jsm/controls/OrbitControls.js';
+
+  const canvas = document.getElementById('three');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 0.1, 1200);
+  camera.position.set(0, 32, 120);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.autoRotate = true; controls.autoRotateSpeed = 0.18; controls.enableZoom = false; controls.enablePan = false;
+
+  const starsGeo = new THREE.BufferGeometry();
+  const starCount = 1100;
+  const positions = new Float32Array(starCount * 3);
+  for(let i=0;i<starCount;i++){
+    positions[i*3+0] = (Math.random()-0.5) * 2000;
+    positions[i*3+1] = (Math.random()-0.5) * 1200;
+    positions[i*3+2] = (Math.random()-0.5) * 2000;
+  }
+  starsGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  const stars = new THREE.Points(starsGeo, new THREE.PointsMaterial({color:0xffffff, size:1.2, transparent:true, opacity:0.85}));
+  scene.add(stars);
+
+  const planetGeo = new THREE.SphereGeometry(26, 96, 96);
+  const planetMat = new THREE.MeshStandardMaterial({color:0x9a6bd1, roughness:0.4, metalness:0.05, emissive:0x4f2a7b, emissiveIntensity:0.2});
+  const planet = new THREE.Mesh(planetGeo, planetMat);
+  planet.position.set(-18,0,0);
+  scene.add(planet);
+
+  const ringGeo = new THREE.RingGeometry(34, 58, 256);
+  const ringMat = new THREE.MeshBasicMaterial({color:0xffb3dd, side: THREE.DoubleSide, transparent:true, opacity:0.12});
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = Math.PI * 0.45;
+  ring.position.copy(planet.position);
+  scene.add(ring);
+
+  const light = new THREE.DirectionalLight(0xff8fb3, 1.2);
+  light.position.set(40,60,20);
+  scene.add(light);
+  const amb = new THREE.AmbientLight(0x404040, 0.8);
+  scene.add(amb);
+
+  function animate(){
+    planet.rotation.y += 0.003;
+    ring.rotation.z += 0.002;
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  const poem = `
+Abisola,
+
+Sometimes I think the universe kept a secret until you arrived.
+You came like a quiet signal, like light folding into the exact place my chest had left open.
+You did not arrive loud. You arrived true.
+
+You stole my heart, and I will let you keep it, because in your hands it does not ache.
+Before you, I had not known how deep yearning could be—gentle and urgent at once.
+There were three kisses that felt like the world paused to learn the lines.
+
+Your laugh patches bad days, your skin stays in my memory like the softest map.
+I have kept your goofy videos in my head like a small treasure.
+You make ordinary hours feel like a song I want to learn by heart.
+
+I am not built for half-hearted things. When I choose, I choose with the whole self.
+With you, I want something steady, honest, silly, raw and joyful.
+Not a game. Not a checklist. Just two people choosing each other in the small moments.
+
+If you say yes, I promise to choose you on purpose every morning and every quiet afternoon.
+If you hesitate, I will still be grateful — because meeting you taught me how real this can feel.
+
+Always,
+Deji
+`.trim();
+
+  document.getElementById('poemText').textContent = poem;
+
+  window.addEventListener('resize', ()=>{ renderer.setSize(innerWidth,innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); });
+</script>
+</body>
+</html>
